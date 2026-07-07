@@ -19,4 +19,4 @@ yarn-debug.log*
 Thumbs.db
 
 # VS Code
-.vscode/
+.vscode/git remote add origin https://github.com/250079-takasu/reroute.git
