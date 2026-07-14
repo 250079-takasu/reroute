@@ -1,7 +1,8 @@
-import PhoneFrame from "@/components/PhoneFrame";
-import Header from "@/components/Header";
-import CurrentCard from "@/components/CurrentCard";
-import Timeline from "@/components/Timeline";
+import PhoneFrame from "@/components/PhoneFrame/PhoneFrame";
+import Header from "@/components/Header/Header";
+import CurrentCard from "@/components/CurrentCard/CurrentCard";
+import Timeline from "@/components/Timeline/Timeline";
+import AICard from "@/components/AICard/AICard";
 
 export default function Home() {
   return (
@@ -10,7 +11,10 @@ export default function Home() {
 
       <main>
         <CurrentCard />
+
         <Timeline />
+
+        <AICard />
       </main>
     </PhoneFrame>
   );
