@@ -1,19 +1,32 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import styles from "./Timeline.module.css";
-import { schedules } from "./scheduleData";
+import { getSchedules } from "@/data/scheduleStore";
+import type { Schedule } from "@/data/scheduleData";
 
 export default function Timeline() {
+  const today = 3;
+
+  const [todaySchedules, setTodaySchedules] = useState<Schedule[]>([]);
+
+  useEffect(() => {
+    const schedules = getSchedules();
+    setTodaySchedules(schedules[today] ?? []);
+  }, []);
+
   return (
     <section className={styles.container}>
       <div className={styles.header}>
         <h3 className={styles.title}>今日のタイムライン</h3>
 
         <span className={styles.count}>
-          {schedules.length}件
+          {todaySchedules.length}件
         </span>
       </div>
 
       <div className={styles.list}>
-        {schedules.map((schedule) => (
+        {todaySchedules.map((schedule) => (
           <div key={schedule.id} className={styles.item}>
             <div className={styles.time}>
               {schedule.time}

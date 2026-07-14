@@ -1,0 +1,12 @@
+"use client";
+
+import Link from "next/link";
+import styles from "./AddButton.module.css";
+
+export default function AddButton() {
+  return (
+    <Link href="/add" className={styles.button}>
+      ＋
+    </Link>
+  );
+}

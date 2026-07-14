@@ -1,6 +1,34 @@
+"use client";
+
+import { useState } from "react";
 import styles from "./CurrentCard.module.css";
+import { schedules } from "../../data/scheduleData";
+import { currentScheduleId } from "../../data/currentSchedule";
+import { createSuggestion } from "../AI/suggestion";
 
 export default function CurrentCard() {
+  const [suggestion, setSuggestion] = useState("");
+
+  // 今日の予定（今は7月3日で固定）
+  const todaySchedules = schedules[3] ?? [];
+
+  // 現在の予定
+  const currentSchedule =
+    todaySchedules.find(
+      (schedule) => schedule.id === currentScheduleId
+    ) ?? todaySchedules[0];
+
+  // 現在の予定の位置
+  const currentIndex = todaySchedules.findIndex(
+    (schedule) => schedule.id === currentScheduleId
+  );
+
+  // 次の予定
+  const nextSchedule =
+    currentIndex >= 0
+      ? todaySchedules[currentIndex + 1]
+      : undefined;
+
   return (
     <section className={styles.current}>
       <div className={styles.cardHeader}>
@@ -9,16 +37,16 @@ export default function CurrentCard() {
         </p>
 
         <span className={styles.status}>
-          進行中
+          {currentSchedule.active ? "進行中" : "予定"}
         </span>
       </div>
 
       <h2 className={styles.title}>
-        Webプログラミング
+        {currentSchedule.title}
       </h2>
 
       <p className={styles.time}>
-        10:40〜12:10
+        {currentSchedule.time}
       </p>
 
       <div className={styles.progress}>
@@ -26,8 +54,53 @@ export default function CurrentCard() {
       </div>
 
       <p className={styles.remain}>
-        残り45分
+        {currentSchedule.subtitle}
       </p>
+
+      <div className={styles.actions}>
+        <button
+          className={`${styles.actionButton} ${styles.early}`}
+          onClick={() =>
+            setSuggestion(
+              createSuggestion("early", currentSchedule, nextSchedule)
+            )
+          }
+        >
+          🟢 早く終わった
+        </button>
+
+        <button
+          className={`${styles.actionButton} ${styles.late}`}
+          onClick={() =>
+            setSuggestion(
+              createSuggestion("late", currentSchedule, nextSchedule)
+            )
+          }
+        >
+          🟠 少し遅れそう
+        </button>
+
+        <button
+          className={`${styles.actionButton} ${styles.delay}`}
+          onClick={() =>
+            setSuggestion(
+              createSuggestion("delay", currentSchedule, nextSchedule)
+            )
+          }
+        >
+          🔴 大幅に遅れそう
+        </button>
+      </div>
+
+      {suggestion && (
+        <div className={styles.aiCard}>
+          <h3>🤖 AIからの提案</h3>
+
+          <p className={styles.aiText}>
+            {suggestion}
+          </p>
+        </div>
+      )}
     </section>
   );
 }
