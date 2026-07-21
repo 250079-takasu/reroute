@@ -3,9 +3,12 @@
 import { useState } from "react";
 import styles from "./Calendar.module.css";
 import { generateCalendar } from "./calendarUtils";
-import { schedules, type Schedule } from "../../data/scheduleData";
+import { useSchedules } from "@/context/ScheduleContext";
+import type { Schedule } from "@/data/scheduleData";
 
 export default function Calendar() {
+  const { schedules } = useSchedules();
+
   const days = generateCalendar(2026, 6);
   const weekDays = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -19,7 +22,6 @@ export default function Calendar() {
       <h2 className={styles.title}>2026年7月</h2>
 
       <section className={styles.calendarCard}>
-        {/* 曜日 */}
         <div className={styles.weekHeader}>
           {weekDays.map((day) => (
             <div key={day} className={styles.weekDay}>
@@ -28,7 +30,6 @@ export default function Calendar() {
           ))}
         </div>
 
-        {/* 日付 */}
         <div className={styles.grid}>
           {days.map((day, index) => (
             <button
@@ -59,7 +60,10 @@ export default function Calendar() {
         <div className={styles.scheduleList}>
           {daySchedules.length > 0 ? (
             daySchedules.map((schedule: Schedule) => (
-              <div key={schedule.id} className={styles.scheduleItem}>
+              <div
+                key={schedule.id}
+                className={styles.scheduleItem}
+              >
                 <span>{schedule.time}</span>
                 <span>{schedule.title}</span>
               </div>

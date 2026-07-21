@@ -1,19 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import styles from "./Timeline.module.css";
-import { getSchedules } from "@/data/scheduleStore";
-import type { Schedule } from "@/data/scheduleData";
+import { useSchedules } from "@/context/ScheduleContext";
 
 export default function Timeline() {
+  const { schedules } = useSchedules();
+
   const today = 3;
-
-  const [todaySchedules, setTodaySchedules] = useState<Schedule[]>([]);
-
-  useEffect(() => {
-    const schedules = getSchedules();
-    setTodaySchedules(schedules[today] ?? []);
-  }, []);
+  const todaySchedules = schedules[today] ?? [];
 
   return (
     <section className={styles.container}>

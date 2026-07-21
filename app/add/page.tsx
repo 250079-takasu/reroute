@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
-import { addSchedule } from "@/data/scheduleStore";
+import { useSchedules } from "@/context/ScheduleContext";
 
 export default function AddPage() {
   const [title, setTitle] = useState("");
@@ -12,6 +12,7 @@ export default function AddPage() {
   const [place, setPlace] = useState("");
 
   const router = useRouter();
+  const { addSchedule } = useSchedules();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,9 +31,7 @@ export default function AddPage() {
       active: false,
     });
 
-    alert("予定を追加しました！");
-
-    router.push("/");
+    router.push("/calendar");
   }
 
   return (

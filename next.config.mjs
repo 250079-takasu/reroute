@@ -3,9 +3,12 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+
   images: {
     unoptimized: true,
   },
+
+  allowedDevOrigins: ["172.16.3.20"],
 }
 
 export default nextConfig

@@ -2,15 +2,27 @@
 
 import { useState } from "react";
 import styles from "./CurrentCard.module.css";
-import { schedules } from "../../data/scheduleData";
 import { currentScheduleId } from "../../data/currentSchedule";
 import { createSuggestion } from "../AI/suggestion";
+import { useSchedules } from "@/context/ScheduleContext";
 
 export default function CurrentCard() {
   const [suggestion, setSuggestion] = useState("");
 
+  const { schedules } = useSchedules();
+
   // 今日の予定（今は7月3日で固定）
   const todaySchedules = schedules[3] ?? [];
+
+  // 予定がない場合
+  if (todaySchedules.length === 0) {
+    return (
+      <section className={styles.current}>
+        <h2>現在の予定</h2>
+        <p>予定がありません。</p>
+      </section>
+    );
+  }
 
   // 現在の予定
   const currentSchedule =
