@@ -8,6 +8,9 @@ import { useSchedules } from "@/context/ScheduleContext";
 
 export default function CurrentCard() {
   const [suggestion, setSuggestion] = useState("");
+  const [selectedDelay, setSelectedDelay] = useState<number | null>(null);
+  const [hasImpact, setHasImpact] = useState(false);
+  const [showReroute, setShowReroute] = useState(false);
 
   const { schedules } = useSchedules();
 
@@ -41,6 +44,91 @@ export default function CurrentCard() {
       ? todaySchedules[currentIndex + 1]
       : undefined;
 
+  // 時刻を「分」に変換する
+  function timeToMinutes(time: string) {
+    const timePart = time.split("〜")[0];
+
+    const [hours, minutes] = timePart.split(":").map(Number);
+
+    return hours * 60 + minutes;
+  }
+
+  // 「少し遅れそう」を押したとき
+  function handleLateClick() {
+    setSelectedDelay(null);
+    setSuggestion("");
+    setHasImpact(false);
+    setShowReroute(false);
+  }
+
+  // 遅れ時間を選択したとき
+  function handleDelaySelect(minutes: number) {
+    setSelectedDelay(minutes);
+    setShowReroute(false);
+
+    // 次の予定がない場合
+    if (!nextSchedule) {
+      setHasImpact(false);
+
+      const baseSuggestion = createSuggestion(
+        "late",
+        currentSchedule,
+        nextSchedule
+      );
+
+      setSuggestion(
+        `${minutes}分遅れそうです。\n\n${baseSuggestion}`
+      );
+
+      return;
+    }
+
+    // 現在の予定の開始時間
+    const currentTime = timeToMinutes(
+      currentSchedule.time
+    );
+
+    // 次の予定の開始時間
+    const nextTime = timeToMinutes(
+      nextSchedule.time
+    );
+
+    // 現在の予定が遅れた後の時間
+    const delayedTime = currentTime + minutes;
+
+    // 次の予定までの残り時間
+    const remainingTime = nextTime - delayedTime;
+
+    const impact = remainingTime <= 30;
+
+    setHasImpact(impact);
+
+    const baseSuggestion = createSuggestion(
+      "late",
+      currentSchedule,
+      nextSchedule
+    );
+
+    let impactMessage = "";
+
+    if (impact) {
+      impactMessage = `⚠️ 次の「${nextSchedule.title}」に影響する可能性があります。\n\n${Math.abs(
+        remainingTime
+      )}分の遅れが発生する計算です。`;
+    } else {
+      impactMessage = `✅ 次の「${nextSchedule.title}」には、まだ約${remainingTime}分の余裕があります。\n\n現時点では次の予定への影響はなさそうです。`;
+    }
+
+    setSuggestion(
+      `${minutes}分遅れそうです。\n\n${impactMessage}\n\n${baseSuggestion}`
+    );
+  }
+
+  // リルートボタンを押したとき
+  function handleReroute() {
+    setShowReroute(true);
+  }
+
   return (
     <section className={styles.current}>
       <div className={styles.cardHeader}>
@@ -72,38 +160,81 @@ export default function CurrentCard() {
       <div className={styles.actions}>
         <button
           className={`${styles.actionButton} ${styles.early}`}
-          onClick={() =>
+          onClick={() => {
+            setSelectedDelay(null);
+            setHasImpact(false);
+            setShowReroute(false);
+
             setSuggestion(
-              createSuggestion("early", currentSchedule, nextSchedule)
-            )
-          }
+              createSuggestion(
+                "early",
+                currentSchedule,
+                nextSchedule
+              )
+            );
+          }}
         >
           🟢 早く終わった
         </button>
 
         <button
           className={`${styles.actionButton} ${styles.late}`}
-          onClick={() =>
-            setSuggestion(
-              createSuggestion("late", currentSchedule, nextSchedule)
-            )
-          }
+          onClick={handleLateClick}
         >
           🟠 少し遅れそう
         </button>
 
         <button
           className={`${styles.actionButton} ${styles.delay}`}
-          onClick={() =>
+          onClick={() => {
+            setSelectedDelay(null);
+            setHasImpact(false);
+            setShowReroute(false);
+
             setSuggestion(
-              createSuggestion("delay", currentSchedule, nextSchedule)
-            )
-          }
+              createSuggestion(
+                "delay",
+                currentSchedule,
+                nextSchedule
+              )
+            );
+          }}
         >
           🔴 大幅に遅れそう
         </button>
       </div>
 
+      {/* 遅れ時間の選択 */}
+      {selectedDelay === null && suggestion === "" && (
+        <div className={styles.delaySelect}>
+          <h3>どのくらい遅れそうですか？</h3>
+
+          <div className={styles.delayButtons}>
+            <button
+              type="button"
+              onClick={() => handleDelaySelect(15)}
+            >
+              15分
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleDelaySelect(30)}
+            >
+              30分
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleDelaySelect(60)}
+            >
+              60分
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* AIからの提案 */}
       {suggestion && (
         <div className={styles.aiCard}>
           <h3>🤖 AIからの提案</h3>
@@ -111,6 +242,47 @@ export default function CurrentCard() {
           <p className={styles.aiText}>
             {suggestion}
           </p>
+
+          {/* 影響がある場合だけ表示 */}
+          {hasImpact && !showReroute && (
+            <button
+              type="button"
+              className={styles.rerouteButton}
+              onClick={handleReroute}
+            >
+              予定をリルートする
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* リルート案 */}
+      {showReroute && nextSchedule && (
+        <div className={styles.rerouteCard}>
+          <h3>🔄 リルート案</h3>
+
+          <p>
+            「{currentSchedule.title}」が
+            {selectedDelay}分遅れた場合、
+            次の「{nextSchedule.title}」に
+            影響する可能性があります。
+          </p>
+
+          <div className={styles.rerouteOption}>
+            <strong>おすすめ</strong>
+
+            <p>
+              後ろの予定を
+              {selectedDelay}分ずらす
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className={styles.applyButton}
+          >
+            この案を適用する
+          </button>
         </div>
       )}
     </section>

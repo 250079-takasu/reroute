@@ -1,21 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 import styles from "./Calendar.module.css";
-import { generateCalendar } from "./calendarUtils";
+import { type Schedule } from "../../data/scheduleData";
 import { useSchedules } from "@/context/ScheduleContext";
-import type { Schedule } from "@/data/scheduleData";
+import { generateCalendar } from "./calendarUtils";
 
 export default function Calendar() {
-  const { schedules } = useSchedules();
+  const router = useRouter();
 
   const days = generateCalendar(2026, 6);
   const weekDays = ["日", "月", "火", "水", "木", "金", "土"];
 
-  const [selectedDay, setSelectedDay] = useState(3);
+  const {
+    schedules,
+    selectedDay,
+    setSelectedDay,
+    deleteSchedule,
+  } = useSchedules();
 
   const daySchedules = schedules[selectedDay] ?? [];
   const scheduleDays = Object.keys(schedules).map(Number);
+
+  function handleDelete(id: number) {
+    const result = confirm("この予定を削除しますか？");
+
+    if (!result) return;
+
+    deleteSchedule(selectedDay, id);
+  }
+
+  function handleEdit(id: number) {
+    router.push(`/schedule/${id}`);
+  }
 
   return (
     <main className={styles.container}>
@@ -64,8 +81,29 @@ export default function Calendar() {
                 key={schedule.id}
                 className={styles.scheduleItem}
               >
-                <span>{schedule.time}</span>
-                <span>{schedule.title}</span>
+                <div>
+                  <strong>{schedule.time}</strong>
+                  <br />
+                  {schedule.title}
+                  <br />
+                  {schedule.subtitle}
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => handleEdit(schedule.id)}
+                  >
+                    ✏️ 編集
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(schedule.id)}
+                  >
+                    🗑 削除
+                  </button>
+                </div>
               </div>
             ))
           ) : (

@@ -1,0 +1,43 @@
+.nav {
+  position: sticky;
+  bottom: 0;
+
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+
+  width: 100%;
+  height: 72px;
+
+  background: #ffffff;
+  border-top: 1px solid #eeeeee;
+
+  z-index: 100;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  width: 33.333%;
+
+  color: #888888;
+  text-decoration: none;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.active {
+  color: #222222;
+  font-weight: 700;
+}

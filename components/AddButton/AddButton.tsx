@@ -5,7 +5,7 @@ import styles from "./AddButton.module.css";
 
 export default function AddButton() {
   return (
-    <Link href="/add" className={styles.button}>
+    <Link href="/schedule/new" className={styles.button}>
       ＋
     </Link>
   );

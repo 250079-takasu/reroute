@@ -1,5 +1,10 @@
 import Calendar from "@/components/Calendar/Calendar";
+import PhoneFrame from "@/components/PhoneFrame/PhoneFrame";
 
 export default function CalendarPage() {
-  return <Calendar />;
+  return (
+    <PhoneFrame>
+      <Calendar />
+    </PhoneFrame>
+  );
 }

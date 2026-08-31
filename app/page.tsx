@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PhoneFrame from "@/components/PhoneFrame/PhoneFrame";
 import Header from "@/components/Header/Header";
 import CurrentCard from "@/components/CurrentCard/CurrentCard";
@@ -17,6 +18,15 @@ export default function Home() {
 
         <AICard />
 
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            margin: "24px 0",
+          }}
+        >
+          
+        </div>
       </main>
 
       <AddButton />
